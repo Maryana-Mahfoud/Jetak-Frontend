@@ -6,6 +6,9 @@
  *
  * Focus effect: the border turns orange, a soft orange halo appears around the field
  * and the start icon turns orange too. All of it is animated by one CSS transition.
+ *
+ * Search bars and other compact fields can pass `hideLabel`: the label is hidden
+ * visually but stays available to screen readers.
  */
 
 import { useId } from 'react'
@@ -14,6 +17,9 @@ import type { ComponentProps, ReactNode } from 'react'
 // Extends the native <input> props, so type, value, onChange, autoComplete, etc. all work as usual.
 interface TextFieldProps extends ComponentProps<'input'> {
   label: string
+  // Hides the label visually (screen readers still read it). Use it when an icon
+  // and a placeholder already explain the field, for example in a search bar.
+  hideLabel?: boolean
   // When set, the field is shown in the error style and the message appears below it.
   error?: string
   // Icon shown at the start of the field (decorative, hidden from screen readers).
@@ -24,6 +30,7 @@ interface TextFieldProps extends ComponentProps<'input'> {
 
 export function TextField({
   label,
+  hideLabel = false,
   error,
   startIcon,
   endAdornment,
@@ -50,9 +57,14 @@ export function TextField({
     ? 'text-red-500'
     : 'text-jetak-navy-light group-focus-within/field:text-jetak-orange'
 
+  // "sr-only" removes the label from the layout but keeps it for assistive technology.
+  const labelStyles = hideLabel
+    ? 'sr-only'
+    : 'mb-1.5 block text-sm font-semibold text-jetak-navy'
+
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold text-jetak-navy">
+      <label htmlFor={inputId} className={labelStyles}>
         {label}
       </label>
 

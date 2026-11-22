@@ -10,7 +10,7 @@ import { env } from '../config/env'
 import { tokenStorage } from '../storage/tokenStorage'
 import { createHttpApiError, createNetworkApiError } from './apiError'
 
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' 
 
 interface RequestOptions {
   // JSON body. Properties set to `undefined` are omitted by JSON.stringify,
@@ -117,6 +117,7 @@ export const apiClient = {
     get: <T>(path: string, options?: BodylessRequestOptions) => request<T>('GET', path, options),
     post: <T>(path: string, options?: RequestOptions) => request<T>('POST', path, options),
     put: <T>(path: string, options?: RequestOptions) => request<T>('PUT', path, options),
+    patch: <T>(path: string, options?: RequestOptions) => request<T>('PATCH', path, options),
     delete: <T>(path: string, options?: BodylessRequestOptions) =>
         request<T>('DELETE', path, options),
 } as const
