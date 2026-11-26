@@ -11,6 +11,10 @@ import { useState } from 'react'
 import { Button } from '../../shared/components/Button'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 
+import { Link } from 'react-router'
+import { ROLES } from '../../features/auth/config/roles'
+import { WALLET_ROUTES } from '../../features/wallet/config/walletRoutes'
+
 interface PlaceholderPageProps {
     title: string
 }
@@ -35,8 +39,16 @@ export function PlaceholderPage({ title }: PlaceholderPageProps) {
         <p className="mt-2 text-sm text-jetak-navy-light">
             {user?.name} · {role}
         </p>
+        {role === ROLES.student && (
+            <Link
+            to={WALLET_ROUTES.myWallet}
+            className="mt-6 flex w-full items-center justify-center rounded-xl bg-jetak-orange px-5 py-3 text-sm font-semibold text-jetak-navy shadow-soft transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jetak-orange"
+            >
+            My wallet
+            </Link>
+        )}
         <Button
-            className="mt-6"
+            className="mt-3"
             variant="secondary"
             fullWidth
             isLoading={isLoggingOut}

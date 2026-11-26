@@ -28,6 +28,11 @@ import { UsersListPage } from '../../features/users/pages/UsersListPage'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { PlaceholderPage } from './PlaceholderPage'
 
+import { WALLET_ROUTES } from '../../features/wallet/config/walletRoutes'
+import { AdminTransactionsPage } from '../../features/wallet/pages/AdminTransactionsPage'
+import { MyWalletPage } from '../../features/wallet/pages/MyWalletPage'
+import { TransactionDetailsPage } from '../../features/wallet/pages/TransactionDetailsPage'
+
 // One entry per role: its home area and the temporary page shown there.
 const ROLE_AREAS = [
   { role: ROLES.student, title: 'Student Dashboard' },
@@ -68,6 +73,10 @@ export function AppRouter() {
 
         {/* Pages that require a session, grouped by role */}
         <Route element={<ProtectedRoute />}>
+          {/* A fixed path wins over the "/student/*" placeholder below. */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.student]} />}>
+          <Route path={WALLET_ROUTES.myWallet} element={<MyWalletPage />} />
+          </Route>
           {ROLE_AREAS.map(({ role, title }) => (
             <Route key={role} element={<RoleRoute allowedRoles={[role]} />}>
               {/* "/*" so future sub-pages (for example /store/products) are covered too. */}
@@ -75,7 +84,7 @@ export function AppRouter() {
                 path={`${getHomeRouteForRole(role)}/*`}
                 element={<PlaceholderPage title={title} />}
               />
-            </Route>
+          </Route>
           ))}
 
           {/* Super Admin screens that live inside the admin layout. */}
@@ -91,9 +100,15 @@ export function AppRouter() {
               {/* A fixed path ("new") always wins over the ":id" pattern. */}
               <Route path={USERS_ROUTES.create} element={<CreateUserPage />} />
               <Route path={USERS_ROUTES.detailsPattern} element={<UserDetailsPage />} />
+              <Route path={WALLET_ROUTES.transactions} element={<AdminTransactionsPage />} />
+              <Route
+                path={WALLET_ROUTES.transactionDetailsPattern}
+                element={<TransactionDetailsPage getUserPath={USERS_ROUTES.details} />}
+              />
             </Route>
           </Route>
         </Route>
+
 
         <Route path="*" element={<NotFoundPlaceholder />} />
       </Routes>

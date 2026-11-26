@@ -11,12 +11,13 @@
  * and the users routes); only this layer may depend on features.
  */
 
-import { LogOut, Users } from 'lucide-react'
+import { LogOut, Users ,Receipt } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { USERS_ROUTES } from '../../features/users/config/userRoutes'
+import { WALLET_ROUTES } from '../../features/wallet/config/walletRoutes'
 
 interface NavItem {
   to: string
@@ -25,7 +26,10 @@ interface NavItem {
 }
 
 // Only screens that really exist belong here.
-const NAV_ITEMS: readonly NavItem[] = [{ to: USERS_ROUTES.list, label: 'Users', icon: Users }]
+const NAV_ITEMS: readonly NavItem[] = [
+  { to: USERS_ROUTES.list, label: 'Users', icon: Users },
+  { to: WALLET_ROUTES.transactions, label: 'Transactions', icon: Receipt },
+]
 
 // The sidebar is orange, so its focus ring is navy (an orange ring would be invisible on it).
 const SIDEBAR_FOCUS_STYLES =
@@ -47,7 +51,7 @@ function getSidebarLinkStyles(isActive: boolean): string {
 
 // Active tab: orange pill with navy text (same look as the reference dashboard).
 function getBottomTabStyles(isActive: boolean): string {
-  return `flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-4 text-xs font-semibold transition duration-200 ${CAPSULE_FOCUS_STYLES} ${
+  return `flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-xs font-semibold transition duration-200 ${CAPSULE_FOCUS_STYLES} ${
     isActive ? 'bg-jetak-orange text-jetak-navy' : 'text-jetak-navy-light'
   }`
 }
@@ -161,7 +165,7 @@ export function AdminLayout() {
             type="button"
             disabled={isLoggingOut}
             onClick={() => void handleLogout()}
-            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-4 text-xs font-semibold text-red-600 transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${CAPSULE_FOCUS_STYLES}`}
+            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-xs font-semibold text-red-600 transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${CAPSULE_FOCUS_STYLES}`}
           >
             <LogOut size={20} aria-hidden="true" />
             Log out

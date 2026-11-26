@@ -10,7 +10,7 @@ import { CalendarDays, Receipt, Wheat } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { UserActivityLog } from '../types/users.types'
-import { formatDate, formatDateTime } from '../utils/formatDate'
+import { formatDate, formatDateTime } from '../../../shared/utils/formatDate'
 
 interface UserActivitySectionProps {
   activityLog: UserActivityLog

@@ -25,7 +25,7 @@ import { useNavigate, useParams } from 'react-router'
 import { Button } from '../../../shared/components/Button'
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog'
 import { useAuth } from '../../auth/hooks/useAuth'
-import { StatePanel } from '../components/StatePanel'
+import { StatePanel } from '../../../shared/components/StatePanel'
 import { UserActionsSection } from '../components/UserActionsSection'
 import { UserActivitySection } from '../components/UserActivitySection'
 import { UserInfoSection } from '../components/UserInfoSection'
@@ -37,6 +37,11 @@ import { useGoBack } from '../hooks/useGoBack'
 import { useUserActions } from '../hooks/useUserActions'
 import type { UserAction } from '../hooks/useUserActions'
 import { useUserDetails } from '../hooks/useUserDetails'
+
+import { WalletAmountDialog } from '../../wallet/components/WalletAmountDialog'
+import { useWalletActions } from '../../wallet/hooks/useWalletActions'
+import type { WalletActionResult } from '../../wallet/hooks/useWalletActions'
+import { formatMoney } from '../../wallet/utils/formatMoney'
 
 /* -------------------------------------------------------------------------- */
 /* Small private pieces (used only by this page)                              */
@@ -183,6 +188,15 @@ function UserDetailsContent({ id }: { id: number }) {
     },
   })
 
+    const walletActions = useWalletActions({
+    userId: id,
+    onSuccess: (result) => {
+      setNotice(getWalletNotice(result))
+      // The final balance comes from the Backend: the details are loaded again.
+      reload()
+    },
+  })
+
   const isLoading = status === 'loading'
   const dialog =
     actions.pendingAction === null
@@ -209,7 +223,18 @@ function UserDetailsContent({ id }: { id: number }) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           <UserProfileCard details={details} />
-          <UserWalletCard wallet={details.wallet} />
+          <UserWalletCard
+            wallet={details.wallet}
+            canDeposit={details.status === USER_STATUSES.active}
+            onDeposit={() => {
+              setNotice(null)
+              walletActions.open('deposit')
+            }}
+            onWithdraw={() => {
+              setNotice(null)
+              walletActions.open('withdraw')
+            }}
+          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -281,8 +306,27 @@ function UserDetailsContent({ id }: { id: number }) {
           onCancel={actions.cancel}
         />
       )}
+        <WalletAmountDialog
+            action={walletActions.action}
+            step={walletActions.step}
+            draft={walletActions.draft}
+            isRunning={walletActions.isRunning}
+            errorMessage={walletActions.errorMessage}
+            fieldErrors={walletActions.fieldErrors}
+            userName={details?.name ?? 'this user'}
+            onPrepare={walletActions.prepare}
+            onBack={walletActions.backToForm}
+            onClose={walletActions.close}
+            onConfirm={() => void walletActions.confirm()}
+          />
     </div>
   )
+}
+
+// Text of the green notice after a deposit or a withdrawal. The balance is the one the Backend sent.
+function getWalletNotice(result: WalletActionResult): string {
+  const verb = result.action === 'deposit' ? 'added to' : 'withdrawn from'
+  return `${formatMoney(result.amount)} was ${verb} the wallet. The balance is now ${formatMoney(result.balance)}.`
 }
 
 /* -------------------------------------------------------------------------- */

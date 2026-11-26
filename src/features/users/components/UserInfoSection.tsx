@@ -10,7 +10,7 @@ import { Building2, CalendarDays, DoorOpen, Hash, Layers, Mail, Phone } from 'lu
 import type { LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import type { ManagedUserDetails } from '../types/users.types'
-import { formatDate } from '../utils/formatDate'
+import { formatDate } from '../../../shared/utils/formatDate'
 
 interface UserInfoSectionProps {
   details: ManagedUserDetails

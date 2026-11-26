@@ -16,7 +16,7 @@ import { Link } from 'react-router'
 import type { ManagedUser } from '../types/users.types'
 import { RoleBadge } from './RoleBadge'
 import { StatusBadge } from './StatusBadge'
-import { formatDate } from '../utils/formatDate'
+import { formatDate } from '../../../shared/utils/formatDate'
 
 interface UsersTableProps {
   users: readonly ManagedUser[]
